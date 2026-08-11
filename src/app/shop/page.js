@@ -2,8 +2,10 @@
 import { useState, useEffect } from 'react';
 import { Typography, Box } from '@mui/material';
 import styles from './shop.module.css'; // อย่าลืม import ไฟล์ที่มี fadeIn ด้วย!
-import ShopControls from '../src/components/Shop/ShopFilter';
-import ShopCardSales from '../src/components/Shop/ShopCardSales';
+import ShopControls from '@/components/Shop/ShopFilter';
+import ShopCardSales from '@/components/Shop/ShopCardSales';
+
+import { getShopProducts } from '@/services/shopService';
 
 export default function ShopPage() {
   const [products, setProducts] = useState([]);
@@ -14,10 +16,14 @@ export default function ShopPage() {
 
   useEffect(() => {
     const fetchProducts = async () => {
-      const res = await fetch('/api/shop');
-      const data = await res.json();
-      setProducts(data);
-      setLoading(false);
+      try {
+        const data = await getShopProducts();
+        setProducts(data);
+      } catch (err) {
+        console.error('Failed to load shop products:', err);
+      } finally {
+        setLoading(false);
+      }
     };
     fetchProducts();
   }, []);

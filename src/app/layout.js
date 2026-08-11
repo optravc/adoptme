@@ -2,7 +2,7 @@
 
 import { Toolbar } from '@mui/material';
 import './globals.css';
-import DrawerAppBar from './src/components/Layout/Appbardesign';
+import DrawerAppBar from '@/components/Layout/Appbardesign';
 
 export default function RootLayout({ children }) {
   return (

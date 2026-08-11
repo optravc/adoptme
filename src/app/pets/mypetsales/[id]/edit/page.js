@@ -5,6 +5,8 @@ import {
   Box, Typography, TextField, Button, Grid, MenuItem, Stack
 } from '@mui/material';
 
+import { getPetSaleById, updatePetSale, mapTypeToFolder } from '@/services/petService';
+
 export default function EditPetSalePage() {
   const { id } = useParams();
   const router = useRouter();
@@ -25,22 +27,26 @@ export default function EditPetSalePage() {
 
   useEffect(() => {
     if (id) {
-      fetch(`/api/pets/mypetsales/getpetsale?id=${id}`)
-        .then(res => res.json())
+      getPetSaleById(id)
         .then(data => {
-          setPetDetails({
-            owner_name: data.owner_name,
-            pet_name: data.pet_name,
-            type: data.type,
-            breed: data.breed,
-            gender: data.gender,
-            age: data.age,
-            sales: data.sales,
-            description: data.description,
-            tel: data.tel,
-          });
-          setPreviewUrl(`/upload/petsales/${mapTypeToFolder(data.type)}/${data.image_urlmain}`);
-        });
+          if (data && !data.message) {
+            setPetDetails({
+              owner_name: data.owner_name,
+              pet_name: data.pet_name,
+              type: data.type,
+              breed: data.breed,
+              gender: data.gender,
+              age: data.age,
+              sales: data.sales,
+              description: data.description,
+              tel: data.tel,
+            });
+            if (data.image_urlmain) {
+              setPreviewUrl(`/upload/petsales/${mapTypeToFolder(data.type)}/${data.image_urlmain}`);
+            }
+          }
+        })
+        .catch(err => console.error('Error fetching pet sale:', err));
     }
   }, [id]);
 
@@ -67,17 +73,17 @@ export default function EditPetSalePage() {
     }
     formData.append('id', id);
 
-    const res = await fetch('/api/pets/mypetsales/updatepetsale', {
-      method: 'POST',
-      body: formData,
-    });
-
-    const data = await res.json();
-    if (res.ok) {
-      alert('แก้ไขสำเร็จ');
-      router.push('/pets/mypetsales'); // กลับไปหน้ารายการ
-    } else {
-      alert(data.message || 'เกิดข้อผิดพลาด');
+    try {
+      const data = await updatePetSale(formData);
+      if (data.success !== false) {
+        alert('แก้ไขสำเร็จ');
+        router.push('/pets/mypetsales'); // กลับไปหน้ารายการ
+      } else {
+        alert(data.message || data.error || 'เกิดข้อผิดพลาด');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('เกิดข้อผิดพลาดในการบันทึก');
     }
   };
 
@@ -134,12 +140,4 @@ export default function EditPetSalePage() {
       </Button>
     </Box>
   );
-}
-
-function mapTypeToFolder(type) {
-  switch (type) {
-    case 'แมว': return 'cat';
-    case 'สุนัข': return 'dog';
-    default: return 'else';
-  }
 }

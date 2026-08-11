@@ -2,8 +2,10 @@
 import { useState, useEffect } from 'react';
 import { Typography, Box } from '@mui/material';
 import styles from './adopt.module.css';
-import PetControls from '../src/components/PetFliter/PetFilterControls';
-import PetCardAdopt from '../src/components/PetCard/PetCardAdopt';
+import PetControls from '@/components/PetFliter/PetFilterControls';
+import PetCardAdopt from '@/components/PetCard/PetCardAdopt';
+
+import { getAllAdopts } from '@/services/adoptService';
 
 export default function AdoptPage() {
   const [allPets, setAllPets] = useState([]);
@@ -15,32 +17,7 @@ export default function AdoptPage() {
   useEffect(() => {
     const fetchPets = async () => {
       try {
-        const res = await fetch('/api/adopt');
-        const data = await res.json();
-  
-        // ⭐ เพิ่ม mapTypeToFolder ตรงนี้
-        const mapTypeToFolder = (type) => {
-          switch (type) {
-            case 'นก': return 'bird';
-            case 'แมว': return 'cat';
-            case 'สุนัข': return 'dog';
-            default: return 'other';
-          }
-        };
-  
-        // ⭐ map ข้อมูลใหม่แบบเติม path รูปให้ถูก
-        const mapped = data.map((pet) => ({
-          id: pet.id,
-          name: pet.pet_name,
-          type: pet.type,
-          breed: pet.breed,
-          gender: pet.gender,
-          age: pet.age,
-          sales: pet.sales,
-          description: pet.description,
-          image_urlmain: `/upload/petadopt/${mapTypeToFolder(pet.type)}/${pet.image_urlmain}`, // ⭐ ตรงนี้เปลี่ยน!
-        }));
-  
+        const mapped = await getAllAdopts();
         setAllPets(mapped);
       } catch (err) {
         console.error('โหลดข้อมูลล้มเหลว:', err);

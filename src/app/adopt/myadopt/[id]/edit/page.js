@@ -5,6 +5,9 @@ import {
     Box, Typography, TextField, Button, Grid, MenuItem, Stack
 } from '@mui/material';
 
+import { getAdoptPetById, updateAdoptPet } from '@/services/adoptService';
+import { mapTypeToFolder } from '@/services/petService';
+
 export default function EditPetSalePage() {
     const { id } = useParams();
     const router = useRouter();
@@ -25,21 +28,26 @@ export default function EditPetSalePage() {
 
     useEffect(() => {
         if (id) {
-            fetch(`/api/adopt/getadopt?id=${id}`)
-                .then(res => res.json())
+            getAdoptPetById(id)
                 .then(data => {
-                    setPetDetails({
-                        owner_name: data.owner_name,
-                        pet_name: data.pet_name,
-                        type: data.type,
-                        breed: data.breed,
-                        gender: data.gender,
-                        sales: data.sales,
-                        description: data.description,
-                        tel: data.tel,
-                    });
-                    setPreviewUrl(`/upload/petadopt/${mapTypeToFolder(data.type)}/${data.image_urlmain}`);
-                });
+                    if (data && !data.message) {
+                        setPetDetails({
+                            owner_name: data.owner_name,
+                            pet_name: data.pet_name,
+                            type: data.type,
+                            breed: data.breed,
+                            gender: data.gender,
+                            sales: data.sales,
+                            age: data.age,
+                            description: data.description,
+                            tel: data.tel,
+                        });
+                        if (data.image_urlmain) {
+                            setPreviewUrl(`/upload/petadopt/${mapTypeToFolder(data.type)}/${data.image_urlmain}`);
+                        }
+                    }
+                })
+                .catch(err => console.error('Error fetching adopt pet:', err));
         }
     }, [id]);
 
@@ -66,17 +74,17 @@ export default function EditPetSalePage() {
         }
         formData.append('id', id);
 
-        const res = await fetch('/api/adopt/updatepetadopt/', {
-            method: 'POST',
-            body: formData,
-        });
-
-        const data = await res.json();
-        if (res.ok) {
-            alert('แก้ไขสำเร็จ');
-            router.push('/adopt/myadopt'); // กลับไปหน้ารายการ
-        } else {
-            alert(data.message || 'เกิดข้อผิดพลาด');
+        try {
+            const data = await updateAdoptPet(formData);
+            if (data.success !== false) {
+                alert('แก้ไขสำเร็จ');
+                router.push('/adopt/myadopt');
+            } else {
+                alert(data.message || data.error || 'เกิดข้อผิดพลาด');
+            }
+        } catch (err) {
+            console.error(err);
+            alert('เกิดข้อผิดพลาดในการบันทึก');
         }
     };
 
@@ -134,13 +142,4 @@ export default function EditPetSalePage() {
             </Button>
         </Box>
     );
-}
-
-function mapTypeToFolder(type) {
-    switch (type) {
-        case 'แมว': return 'cat';
-        case 'สุนัข': return 'dog';
-        case 'นก': return 'bird';
-        default: return 'else';
-    }
 }

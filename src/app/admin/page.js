@@ -1,57 +1,60 @@
 // /pages/admin/page.js
 'use client';
-import Productcard from '../src/components/Admin/Productcard';
-import AddProductForm from '../src/components/Admin/AddProducform';
+import Productcard from '@/components/Admin/Productcard';
+import AddProductForm from '@/components/Admin/AddProducform';
 import {  Typography } from '@mui/material';
 import { useState, useEffect } from 'react';
 import styles from './admin.module.css';
+
+import {
+  getProducts,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+  increaseProductStock,
+  decreaseProductStock,
+} from '@/services/productService';
 
 export default function AdminPage() {
   const [products, setProducts] = useState([]);
 
   // โหลดข้อมูลสินค้า
   const loadProducts = async () => {
-    const res = await fetch('/api/product');
-    if (!res.ok) return alert('โหลดข้อมูลสินค้าไม่สำเร็จ');
-    const data = await res.json();
-    setProducts(data);
+    try {
+      const data = await getProducts();
+      setProducts(data);
+    } catch (err) {
+      alert('โหลดข้อมูลสินค้าไม่สำเร็จ');
+    }
   };
 
   // ฟังก์ชันเพิ่มสินค้าใหม่
   const handleAddProduct = async (newProduct) => {
-    await fetch('/api/product', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newProduct),
-    });
+    await createProduct(newProduct);
     loadProducts();
   };
 
   // ฟังก์ชันลบสินค้า
   const handleDelete = async (id) => {
-    await fetch(`/api/product/${id}`, { method: 'DELETE' });
+    await deleteProduct(id);
     loadProducts();
   };
 
   // ฟังก์ชันเพิ่มสต็อกสินค้า
   const handleAddStock = async (id) => {
-    await fetch(`/api/product/${id}/add`, { method: 'PUT' });
+    await increaseProductStock(id);
     loadProducts();
   };
 
   // ฟังก์ชันลดสต็อกสินค้า
   const handleRemoveStock = async (id) => {
-    await fetch(`/api/product/${id}/remove`, { method: 'PUT' });
+    await decreaseProductStock(id);
     loadProducts();
   };
 
   // ฟังก์ชันแก้ไขสินค้า
   const handleEditProduct = async (editedProduct) => {
-    await fetch(`/api/product/${editedProduct.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(editedProduct),
-    });
+    await updateProduct(editedProduct.id, editedProduct);
     loadProducts();
   };
 

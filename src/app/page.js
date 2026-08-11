@@ -166,9 +166,14 @@ export default function Main() {
       >
         <Typography variant="h4" sx={{ mb: 2 }}>หมวดหมู่ 🐾</Typography>
         <Grid container spacing={2} justifyContent="center">
-          {['PETS', 'ADOPT', 'SHOP', 'ABOUT', 'CONTACT'].map((label, index) => (
+          {[
+            { label: 'PETS', href: '/pets' },
+            { label: 'ADOPT', href: '/adopt' },
+            { label: 'SHOP', href: '/shop' },
+            { label: 'ABOUT', href: '/about' },
+          ].map((item, index) => (
             <Grid item key={index}>
-              <Button variant="outlined" size="large">{label}</Button>
+              <Button variant="outlined" size="large" onClick={() => router.push(item.href)}>{item.label}</Button>
             </Grid>
           ))}
         </Grid>

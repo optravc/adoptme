@@ -15,6 +15,8 @@ import CloseIcon from '@mui/icons-material/Close';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
+import { loginUser, setCurrentUser } from '@/services/authService';
+
 const style = {
   position: 'absolute',
   top: '50%',
@@ -42,19 +44,12 @@ export default function LoginPage() {
   const handleLogin = async () => {
     setErrorMsg('');
     try {
-      const res = await fetch('/api/Login&Register/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await res.json();
+      const data = await loginUser(email, password);
 
       if (data.success) {
         // บันทึก user ลง localStorage
-        localStorage.setItem('user', JSON.stringify(data.user));
+        setCurrentUser(data.user);
         console.log('Logged in as:', data.user.role);    
-        window.dispatchEvent(new Event('userChanged'));
         router.push('/');
       } else {
         setErrorMsg(data.error || 'Login failed');

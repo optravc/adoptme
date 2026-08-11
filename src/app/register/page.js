@@ -4,6 +4,8 @@ import { Box, Modal, Typography, TextField, Button, IconButton } from '@mui/mate
 import CloseIcon from '@mui/icons-material/Close';
 import { useRouter } from 'next/navigation';
 
+import { registerUser } from '@/services/authService';
+
 const style = {
   position: 'absolute',
   top: '50%',
@@ -34,25 +36,13 @@ export default function RegisterPage() {
     e.preventDefault();
 
     try {
-      // แก้ไข URL ที่ถูกต้อง
-      const res = await fetch('/api/Login&Register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, username, password, name }),
-      });
-
-      // แสดงผลค่า response ที่ได้รับ
-      console.log(res);
+      const data = await registerUser({ email, username, password, name });
   
-      if (res.ok) {
-        const data = await res.json();
+      if (data.success || !data.error) {
         alert('Registration successful!');
         router.push('/login');
       } else {
-        const errorData = await res.json();
-        alert(errorData.error || 'Registration failed.');
+        alert(data.error || 'Registration failed.');
       }
     } catch (err) {
       console.error(err);

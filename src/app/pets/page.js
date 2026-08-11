@@ -2,17 +2,10 @@
 import { useEffect, useState } from 'react';
 import { Typography, Box } from '@mui/material';
 import styles from './pet.module.css';
-import PetControls from '../src/components/PetFliter/PetFilterControls';
-import PetCardSales from '../src/components/PetCard/PetCardSales';
+import PetControls from '@/components/PetFliter/PetFilterControls';
+import PetCardSales from '@/components/PetCard/PetCardSales';
 
-function mapTypeToFolder(type) {
-  switch (type) {
-    case 'แมว': return 'cat';
-    case 'สุนัข': return 'dog';
-    case 'นก': return 'bird';
-    default: return 'else';
-  }
-}
+import { getAllPets } from '@/services/petService';
 
 export default function Petspage() {
   const [allPets, setAllPets] = useState([]);
@@ -24,25 +17,7 @@ export default function Petspage() {
   useEffect(() => {
     const fetchPets = async () => {
       try {
-        const res = await fetch('/api/pets');
-        const data = await res.json();
-
-        const mapped = data.map((pet) => ({
-          id: pet.id,
-          owner_name: pet.owner_name,
-          name: pet.pet_name,
-          type: pet.type,
-          breed: pet.breed,
-          gender: pet.gender,
-          age: pet.age,
-          sales: pet.sales,
-          tel: pet.tel,
-          description: pet.description,
-          image_urlmain: pet.image_urlmain 
-            ? `/upload/petsales/${mapTypeToFolder(pet.type)}/${pet.image_urlmain}`
-            : '/upload/noimg.png',
-        }));
-
+        const mapped = await getAllPets();
         setAllPets(mapped);
       } catch (err) {
         console.error('โหลดข้อมูลล้มเหลว:', err);
