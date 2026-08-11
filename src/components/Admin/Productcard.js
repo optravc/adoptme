@@ -120,7 +120,7 @@ export default function Productcard({ product, isAdmin, onDelete, onAddStock, on
         <DialogTitle>ยืนยันการลบสินค้า</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            คุณต้องการลบสินค้า "{product.name}" ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้
+            คุณต้องการลบสินค้า &quot;{product.name}&quot; ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้
           </DialogContentText>
         </DialogContent>
         <DialogActions>

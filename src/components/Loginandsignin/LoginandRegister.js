@@ -7,6 +7,8 @@ import CloseIcon from '@mui/icons-material/Close'; // ไอคอนปิด m
 import Link from 'next/link'; // Next.js Link component
 import { useRouter } from 'next/navigation'; // hook สำหรับ navigation
 
+import { loginUser, setCurrentUser } from '@/services/authService';
+
 const style = { // กำหนด style สำหรับ Box ใน Modal
   position: 'absolute',
   top: '50%',
@@ -34,16 +36,10 @@ export default function LoginPage() {
   const handleLogin = async () => {
     setErrorMsg(''); // เคลียร์ข้อความ error
     try {
-      const res = await fetch('/api/login', { 
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }), 
-      });
-      const data = await res.json(); 
+      const data = await loginUser(email, password);
 
       if (data.success) {
-        localStorage.setItem('user', JSON.stringify(data.user)); // เก็บข้อมูล user ใน localStorage
-        window.dispatchEvent(new Event('userChanged')); 
+        setCurrentUser(data.user);
         router.push('/'); // ไปหน้าแรก
       } else {
         setErrorMsg(data.error || 'Login failed');
